@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react'
+import React, { useEffect, useState } from 'react'
 import { MapContainer, TileLayer, CircleMarker, Popup, useMap } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
 import L from 'leaflet'
@@ -34,23 +34,51 @@ function MapController({ center, zoom, bounds, district }) {
 }
 
 export default function DistrictHeatmap({ district, points, center, zoom = 10, bounds, outbreaks = [], height = '100%' }) {
+  const [tileSourceIndex, setTileSourceIndex] = useState(0)
+  const tileSources = [
+    {
+      url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    },
+    {
+      url: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+    },
+  ]
+  const tileSource = tileSources[tileSourceIndex]
+
   return (
-    <MapContainer
-      center={center}
-      zoom={zoom}
-      minZoom={district.toLowerCase() === 'india' ? 4 : (bounds ? 9 : 5)}
-      maxZoom={14}
-      maxBounds={bounds || undefined}
-      maxBoundsViscosity={bounds ? 1.0 : 0}
-      style={{ height, width: '100%', zIndex: 0 }}
-      scrollWheelZoom={true}
-    >
-      <TileLayer
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-        noWrap={true}
-      />
-      <MapController center={center} zoom={zoom} bounds={bounds} district={district} />
+    <>
+      <style>{`
+        .leaflet-container img.leaflet-tile {
+          max-width: none !important;
+          max-height: none !important;
+          width: 256px !important;
+          height: 256px !important;
+        }
+      `}</style>
+      <MapContainer
+        center={center}
+        zoom={zoom}
+        minZoom={district.toLowerCase() === 'india' ? 4 : (bounds ? 9 : 5)}
+        maxZoom={14}
+        maxBounds={bounds || undefined}
+        maxBoundsViscosity={bounds ? 1.0 : 0}
+        style={{ height, width: '100%', zIndex: 0 }}
+        scrollWheelZoom={true}
+      >
+        <TileLayer
+          key={tileSource.url}
+          url={tileSource.url}
+          attribution={tileSource.attribution}
+          noWrap={true}
+          eventHandlers={{
+            tileerror: () => {
+              setTileSourceIndex(current => Math.min(current + 1, tileSources.length - 1))
+            },
+          }}
+        />
+        <MapController center={center} zoom={zoom} bounds={bounds} district={district} />
 
       {/* Patient Triage Points */}
       {points.map((pt, i) => (
@@ -132,6 +160,7 @@ export default function DistrictHeatmap({ district, points, center, zoom = 10, b
           </Popup>
         </CircleMarker>
       ))}
-    </MapContainer>
+      </MapContainer>
+    </>
   )
 }

@@ -30,9 +30,12 @@ const ROLES = [
   },
 ];
 
+const DEFAULT_ROLE = ROLES.find(role => role.id === 'tho');
+const VISIBLE_ROLES = ROLES.filter(role => role.id === 'tho');
+
 /* ── SVG Illustrations rendered inline ── */
 function HealthIllustration({ selectedRole }) {
-  const img = selectedRole ? selectedRole.image : loginImg2;
+  const img = selectedRole ? selectedRole.image : DEFAULT_ROLE.image;
   return (
     <div style={{ width: '100%', height: '100%', position: 'relative', overflow: 'hidden' }}>
       {/* Full-cover role image */}
@@ -113,7 +116,7 @@ const GUEST_CREDENTIALS = {
 };
 
 export default function LoginRoleModal({ onClose }) {
-  const [selected, setSelected] = useState(null);
+  const [selected, setSelected] = useState(DEFAULT_ROLE);
   const [authEmployeeId, setAuthEmployeeId] = useState('');
   const [authPassword, setAuthPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -518,7 +521,7 @@ export default function LoginRoleModal({ onClose }) {
                 Select User Type *
               </label>
               <div className="lrm-role-chips">
-                {ROLES.map(role => (
+                {VISIBLE_ROLES.map(role => (
                   <button
                     key={role.id}
                     className={`lrm-chip${selected?.id === role.id ? ' active' : ''}`}
@@ -637,6 +640,7 @@ export default function LoginRoleModal({ onClose }) {
               <button
                 type="button"
                 className="lrm-guest-btn"
+                style={{ display: 'none' }}
                 onClick={handleGuestAccess}
                 disabled={authLoading}
               >
@@ -711,7 +715,7 @@ export default function LoginRoleModal({ onClose }) {
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.875rem' }}>
-              {ROLES.map(role => (
+              {VISIBLE_ROLES.map(role => (
                 <button
                   key={role.id}
                   onClick={() => doGuestLogin(role.id, role.path)}

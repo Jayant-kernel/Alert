@@ -73,7 +73,6 @@ const BarChartIcon = () => (
 const NAV_ITEMS = [
   { id: 'home', label: 'Dashboard', Icon: HomeIcon, path: '/dashboard/tho' },
   { id: 'analytics', label: 'Analytics', Icon: BarChartIcon, path: '/dashboard/tho/analytics' },
-  { id: 'ashas', label: 'ASHA Network', Icon: UsersIcon, path: '/dashboard/tho/ashas' },
   { id: 'map',  label: 'District Map', Icon: MapIcon,  path: '/dashboard/tho/map' },
 ]
 

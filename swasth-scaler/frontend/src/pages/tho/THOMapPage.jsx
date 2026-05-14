@@ -15,6 +15,7 @@ export default function THOMapPage() {
   const [triageRecords, setTriageRecords] = useState([])
   const [outbreaks, setOutbreaks] = useState([])
   const [loading, setLoading] = useState(true)
+  const [lastSyncedAt, setLastSyncedAt] = useState(null)
 
   // Map is always locked to Sangli district for the demo
   const thoDistrict = 'Sangli'
@@ -32,6 +33,7 @@ export default function THOMapPage() {
       const token = localStorage.getItem('access_token')
       if (!token) {
         setTriageRecords(GUEST_TRIAGE_RECORDS)
+        setLastSyncedAt(new Date())
         setLoading(false)
         return
       }
@@ -42,14 +44,33 @@ export default function THOMapPage() {
       ])
       if (triRes.status === 'fulfilled' && triRes.value.ok) setTriageRecords(await triRes.value.json())
       if (outRes.status === 'fulfilled' && outRes.value.ok) setOutbreaks(await outRes.value.json())
+      setLastSyncedAt(new Date())
     } catch (err) { console.error('Fetch error:', err) }
     finally { setLoading(false) }
   }, [])
 
-  useEffect(() => { fetchData() }, [fetchData])
+  useEffect(() => {
+    fetchData()
+
+    const token = localStorage.getItem('access_token')
+    if (!token) return undefined
+
+    const refreshTimer = window.setInterval(fetchData, 15000)
+    return () => window.clearInterval(refreshTimer)
+  }, [fetchData])
 
   const mapPoints = useMemo(() => buildMapPoints(triageRecords, center), [triageRecords, center])
   const districtOutbreaks = useMemo(() => outbreaks.filter(o => o.district?.toLowerCase() === thoDistrict.toLowerCase()), [outbreaks, thoDistrict])
+  const syncLabel = useMemo(() => {
+    if (loading) return 'Syncing data...'
+
+    const source = localStorage.getItem('access_token') ? 'Live sync' : 'Demo data'
+    const syncedTime = lastSyncedAt
+      ? ` - ${lastSyncedAt.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}`
+      : ''
+
+    return `${mapPoints.length} clusters - ${districtOutbreaks.length} outbreaks - ${source}${syncedTime}`
+  }, [districtOutbreaks.length, lastSyncedAt, loading, mapPoints.length])
 
   return (
     <THOLayout
@@ -58,7 +79,7 @@ export default function THOMapPage() {
         <div>
           <div style={{ fontWeight: 800, fontSize: '1rem', color: g.text }}>District Map — {thoDistrict}</div>
           <div style={{ fontSize: '0.7rem', color: g.muted, marginTop: 1 }}>
-            {loading ? 'Syncing data...' : `${mapPoints.length} clusters · ${districtOutbreaks.length} outbreaks`}
+            {syncLabel}
           </div>
         </div>
       }

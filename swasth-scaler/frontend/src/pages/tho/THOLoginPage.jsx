@@ -315,6 +315,7 @@ export default function THOLoginPage() {
               <button
                 type="button"
                 className="tho-btn-guest"
+                style={{ display: 'none' }}
                 onClick={handleGuestSignIn}
                 disabled={loading}
               >

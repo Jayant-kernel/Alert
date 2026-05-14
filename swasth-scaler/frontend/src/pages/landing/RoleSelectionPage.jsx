@@ -164,7 +164,7 @@ export default function RoleSelectionPage() {
       </div>
 
       {/* Guest Login Section */}
-      <div style={{ marginTop: '2.5rem', textAlign: 'center', padding: '0 1rem' }}>
+      <div style={{ display: 'none', marginTop: '2.5rem', textAlign: 'center', padding: '0 1rem' }}>
         <div style={{ marginBottom: '1rem', color: 'var(--color-text-muted)', fontSize: '0.875rem' }}>— or —</div>
         <button
           onClick={() => setShowGuestPicker(true)}
